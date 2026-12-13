@@ -15,6 +15,7 @@ import {
   customerNav,
 } from "@/components/layout/dashboard-shell";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -307,7 +308,7 @@ export default function BookingPage() {
               </h1>
 
               <p className="mt-3 text-sm text-muted-foreground">
-                Your booking has been created and your demo payment was
+                Your booking has been created and your DEMO MODE payment was
                 successful. It is now awaiting provider confirmation.
               </p>
 
@@ -316,8 +317,8 @@ export default function BookingPage() {
               </p>
 
               <div className="mt-5 w-full">
-                <Alert variant="info">
-                  Demo payment only. No real money was charged.
+                <Alert variant="info" title="DEMO MODE">
+                  No real payment was processed and no money was charged.
                 </Alert>
               </div>
 
@@ -385,8 +386,8 @@ export default function BookingPage() {
         </div>
 
         <p className="text-xs leading-5 text-muted-foreground">
-          Checkout uses simulated payments for development. No real transaction
-          takes place.
+          Checkout runs in DEMO MODE. No real payment gateway is connected — no
+          real payment is processed and no money is charged.
         </p>
       </CardContent>
     </Card>
@@ -482,15 +483,16 @@ export default function BookingPage() {
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard className="h-4.5 w-4.5 text-muted-foreground" aria-hidden="true" />
                   Demo checkout
+                  <Badge variant="warning">DEMO MODE</Badge>
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Choose a simulated payment result to complete the booking.
                 </p>
               </CardHeader>
               <CardContent className="space-y-5">
-                <Alert variant="info" title="Simulated payment">
-                  This is a development checkout. No real payment gateway is
-                  connected and no money will be charged.
+                <Alert variant="warning" title="DEMO MODE — no real payment">
+                  No real payment gateway is connected. No real payment is
+                  processed and no money is charged at any point.
                 </Alert>
 
                 <dl className="rounded-lg border border-border bg-surface-muted p-5 text-sm">
@@ -549,7 +551,8 @@ export default function BookingPage() {
 
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Demo mode only. No real money will be charged.
+                  DEMO MODE · No real payment is processed and no money is
+                  charged.
                 </p>
               </CardContent>
             </Card>

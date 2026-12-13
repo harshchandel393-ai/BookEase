@@ -10,7 +10,14 @@ import {
 
 const router = express.Router();
 
+// Demo (mock) payment gate.
+// - Development/test: enabled by default.
+// - Production: enabled only when ENABLE_MOCK_PAYMENTS=true.
 function mockPaymentsEnabled() {
+  if (String(process.env.ENABLE_MOCK_PAYMENTS).toLowerCase() === "true") {
+    return true;
+  }
+
   return process.env.NODE_ENV !== "production";
 }
 
@@ -24,7 +31,8 @@ router.post(
       if (!mockPaymentsEnabled()) {
         return res.status(503).json({
           success: false,
-          message: "Mock payments are disabled in production.",
+          message:
+            "Demo payments are disabled. Set ENABLE_MOCK_PAYMENTS=true to enable the demo checkout.",
         });
       }
 
@@ -163,7 +171,8 @@ router.post(
       if (!mockPaymentsEnabled()) {
         return res.status(503).json({
           success: false,
-          message: "Mock payments are disabled in production.",
+          message:
+            "Demo payments are disabled. Set ENABLE_MOCK_PAYMENTS=true to enable the demo checkout.",
         });
       }
 
@@ -238,69 +247,52 @@ router.post(
 
       const mockPaymentId = `mock_payment_${crypto.randomUUID()}`;
 
-      const transactionResult = await prisma.$transaction(
-        async (tx) => {
-          const updateResult = await tx.payment.updateMany({
-            where: {
-              id: payment.id,
-              status: "PENDING",
-            },
-            data: {
-              status: "SUCCESS",
-              razorpayPaymentId: mockPaymentId,
-              razorpaySignature: null,
-            },
-          });
+      await prisma.$transaction(async (tx) => {
+        const updateResult = await tx.payment.updateMany({
+          where: {
+            id: payment.id,
+            status: "PENDING",
+          },
+          data: {
+            status: "SUCCESS",
+            razorpayPaymentId: mockPaymentId,
+            razorpaySignature: null,
+          },
+        });
 
-          if (updateResult.count === 0) {
-            const latestPayment = await tx.payment.findUnique({
-              where: { id: payment.id },
-            });
-
-            if (
-              latestPayment?.status === "SUCCESS" &&
-              latestPayment.razorpayPaymentId === mockPaymentId
-            ) {
-              return { alreadyVerified: true };
-            }
-
-            throw new Error("PAYMENT_UPDATE_CONFLICT");
-          }
-
-          const bookingUpdate = await tx.booking.updateMany({
-            where: {
-              id: payment.bookingId,
-              customerId,
-              status: "AWAITING_PAYMENT",
-            },
-            data: {
-              status: "PENDING",
-            },
-          });
-
-          if (bookingUpdate.count === 0) {
-            throw new Error("BOOKING_NOT_AWAITING_PAYMENT");
-          }
-
-          await tx.notification.create({
-            data: {
-              userId: payment.booking.service.providerId,
-              title: "New Booking Received",
-              message: `You have received a new booking for ${payment.booking.service.title} on ${payment.booking.bookingDate.toLocaleString("en-IN")}.`,
-              type: "BOOKING_CREATED",
-            },
-          });
-
-          return { alreadyVerified: false };
+        if (updateResult.count === 0) {
+          throw new Error("PAYMENT_UPDATE_CONFLICT");
         }
-      );
+
+        const bookingUpdate = await tx.booking.updateMany({
+          where: {
+            id: payment.bookingId,
+            customerId,
+            status: "AWAITING_PAYMENT",
+          },
+          data: {
+            status: "PENDING",
+          },
+        });
+
+        if (bookingUpdate.count === 0) {
+          throw new Error("BOOKING_NOT_AWAITING_PAYMENT");
+        }
+
+        await tx.notification.create({
+          data: {
+            userId: payment.booking.service.providerId,
+            title: "New Booking Received",
+            message: `You have received a new booking for ${payment.booking.service.title} on ${payment.booking.bookingDate.toLocaleString("en-IN")}.`,
+            type: "BOOKING_CREATED",
+          },
+        });
+      });
 
       return res.json({
         success: true,
         paymentStatus: "SUCCESS",
-        message: transactionResult.alreadyVerified
-          ? "Payment already verified."
-          : "Mock payment successful and booking confirmed.",
+        message: "Demo payment successful. Booking request sent to provider.",
       });
     } catch (error) {
       console.error("Mock payment verification error:", error);

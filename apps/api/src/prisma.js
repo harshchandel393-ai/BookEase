@@ -10,9 +10,9 @@ if (!connectionString) {
 
 const adapter = new PrismaPg({
   connectionString,
-  ssl: {
-    rejectUnauthorized: process.env.NODE_ENV !== "production",
-  },
+  ssl: process.env.NODE_ENV === "production"
+  ? { rejectUnauthorized: false }
+  : false,
 });
 
 export const prisma = new PrismaClient({
