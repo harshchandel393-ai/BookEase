@@ -42,3 +42,6 @@ apps/api/.windsurf/
 apps/api/check-admin.js
 apps/api/promote-admin.js
 apps/api/test-admin-users.js
+
+# Local backup files
+apps/api/src/prisma.js.backup
