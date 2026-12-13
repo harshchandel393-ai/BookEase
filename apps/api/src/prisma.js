@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 
@@ -10,6 +10,9 @@ if (!connectionString) {
 
 const adapter = new PrismaPg({
   connectionString,
+  ssl: {
+    rejectUnauthorized: true,
+  },
 });
 
 export const prisma = new PrismaClient({
