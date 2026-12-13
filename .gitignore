@@ -1,0 +1,44 @@
+﻿# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js
+.next/
+**/.next/
+out/
+**/out/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Prisma generated client
+apps/api/generated/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local AI coding tool instructions
+apps/api/.agents/
+apps/api/.claude/
+apps/api/.windsurf/
+
+# Local admin utility scripts
+apps/api/check-admin.js
+apps/api/promote-admin.js
+apps/api/test-admin-users.js
