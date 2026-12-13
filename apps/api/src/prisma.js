@@ -11,7 +11,7 @@ if (!connectionString) {
 const adapter = new PrismaPg({
   connectionString,
   ssl: {
-    rejectUnauthorized: true,
+    rejectUnauthorized: process.env.NODE_ENV !== "production",
   },
 });
 
